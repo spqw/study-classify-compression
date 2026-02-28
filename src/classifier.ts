@@ -1,6 +1,11 @@
-import * as zstd from 'zstd';
+import * as zlib from 'zlib';
 import * as fs from 'fs';
 import * as path from 'path';
+
+// Use fast gzip for compression similarity (much faster than brotli for classification)
+const compressSync = (buf: Buffer): Buffer => {
+  return zlib.deflateSync(buf, { level: 1 });
+};
 
 /**
  * Compression-based file classifier
@@ -80,7 +85,7 @@ export class CompressionClassifier {
     const originalSize = combined.length;
 
     try {
-      const compressed = zstd.compressSync(combined);
+      const compressed = compressSync(combined);
       const compressedSize = compressed.length;
       const ratio = compressedSize / originalSize;
 
@@ -155,7 +160,7 @@ export class CompressionClassifier {
 
     // Record compression stats
     try {
-      const compressed = zstd.compressSync(fileBuffer);
+      const compressed = compressSync(fileBuffer);
       this.compressionStats[filePath] = {
         originalSize,
         compressedSize: compressed.length,
